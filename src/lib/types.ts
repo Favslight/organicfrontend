@@ -24,14 +24,46 @@ export type User = {
   role: Role;
 };
 
+export type OrderItem = {
+  id?: string | number;
+  product_id: string | number;
+  quantity: number;
+  price: number;
+  product_name?: string;
+};
+
+export type BankDetails = {
+  account_number: string;
+  account_name: string;
+  bank_name: string;
+};
+
+export type Invoice = {
+  order_id: string | number;
+  reference: string;
+  total_amount: number;
+  created_at: string;
+  bank_details: BankDetails;
+  payment_instructions: string;
+};
+
 export type Order = {
   id: string | number;
   total?: number;
   total_amount?: number;
   payment_status?: string;
+  payment_reference?: string;
   status?: string;
+  verified_by?: string | number;
+  verified_by_name?: string;
+  verified_at?: string;
   created_at?: string;
   createdAt?: string;
+  user_id?: string | number;
+  customer_name?: string;
+  customer_email?: string;
+  customer_phone?: string;
+  items?: OrderItem[];
 };
 
 export type PhysicalSale = {

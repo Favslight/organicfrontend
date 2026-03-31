@@ -1,5 +1,5 @@
 ﻿import axios from "axios";
-import type { DailySalesResponse, MonthlyReportResponse, Product, RestockPayload, User } from "@/lib/types";
+import type { DailySalesResponse, Invoice, MonthlyReportResponse, Product, RestockPayload, User } from "@/lib/types";
 
 const api = axios.create({
   baseURL: process.env.NEXT_PUBLIC_API_URL,
@@ -68,8 +68,11 @@ export const orderService = {
 };
 
 export const paymentService = {
-  initialize: (payload: { items: Array<{ productId: string | number; quantity: number }>; total: number }) =>
-    api.post("/payments/initialize", payload).then((res) => res.data)
+  initialize: (payload: { items: Array<{ product_id: string | number; quantity: number; price: number }> }) =>
+    api.post("/payments/initialize", payload).then((res) => res.data as Invoice),
+  verify: (orderId: string | number) => api.post(`/payments/verify/${orderId}`).then((res) => res.data),
+  reject: (orderId: string | number, reason?: string) =>
+    api.post(`/payments/reject/${orderId}`, { reason }).then((res) => res.data)
 };
 
 export const adminService = {
