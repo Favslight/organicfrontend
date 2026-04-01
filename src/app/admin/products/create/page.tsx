@@ -47,7 +47,7 @@ export default function AdminCreateProductPage() {
       description,
       price: Number(price),
       stock_quantity: Number(stock),
-      image_url: imageUrl
+      image_url: imageUrl || undefined
     };
 
     await productService.create(payload);
