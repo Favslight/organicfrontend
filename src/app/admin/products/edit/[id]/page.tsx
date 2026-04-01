@@ -7,6 +7,7 @@ import Card from "@/components/ui/Card";
 import Button from "@/components/ui/Button";
 import Input from "@/components/ui/Input";
 import { productService } from "@/lib/services/api";
+import { uploadImageToCloudinary } from "@/lib/config/cloudinary";
 
 export default function AdminEditProductPage() {
   const router = useRouter();
@@ -16,7 +17,9 @@ export default function AdminEditProductPage() {
   const [description, setDescription] = useState("");
   const [price, setPrice] = useState("");
   const [stock, setStock] = useState("");
-  const [image, setImage] = useState<File | null>(null);
+  const [imageUrl, setImageUrl] = useState<string | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -27,23 +30,43 @@ export default function AdminEditProductPage() {
       setPrice(product.price.toString());
       const stockValue = product.stock ?? product.stock_quantity ?? 0;
       setStock(stockValue.toString());
+      if (product.image_url || product.imageUrl) {
+        setImageUrl(product.image_url || product.imageUrl || null);
+      }
     });
   }, [productId]);
+
+  const handleImageChange = async (file: File | null) => {
+    if (!file) return;
+
+    // Show preview immediately
+    setPreviewUrl(URL.createObjectURL(file));
+    setUploading(true);
+
+    try {
+      const { image_url } = await uploadImageToCloudinary(file);
+      setImageUrl(image_url);
+    } catch (error) {
+      alert("Failed to upload image");
+      setPreviewUrl(null);
+    } finally {
+      setUploading(false);
+    }
+  };
 
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setLoading(true);
-    const formData = new FormData();
-    formData.append("name", name);
-    formData.append("description", description);
-    formData.append("price", price);
-    formData.append("stock", stock);
-    formData.append("stock_quantity", stock);
-    if (image) {
-      formData.append("image", image);
-    }
 
-    await productService.update(productId, formData);
+    const payload = {
+      name,
+      description,
+      price: Number(price),
+      stock_quantity: Number(stock),
+      image_url: imageUrl
+    };
+
+    await productService.update(productId, payload);
     setLoading(false);
     router.push("/admin/products");
   };
@@ -61,13 +84,34 @@ export default function AdminEditProductPage() {
         />
         <Input label="Price" type="number" value={price} onChange={(event) => setPrice(event.target.value)} required />
         <Input label="Stock" type="number" value={stock} onChange={(event) => setStock(event.target.value)} required />
-        <Input
-          label="Product image"
-          type="file"
-          accept="image/*"
-          onChange={(event) => setImage(event.target.files?.[0] || null)}
-        />
-        <Button type="submit" disabled={loading}>
+
+        <div className="space-y-2">
+          <label className="text-sm font-medium">Product image</label>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={(event) => handleImageChange(event.target.files?.[0] || null)}
+            className="block w-full text-sm file:mr-4 file:rounded-full file:border-0 file:bg-ink file:px-4 file:py-2 file:text-sm file:font-semibold file:text-white hover:file:bg-slate-800"
+          />
+          {uploading && <p className="text-xs text-slate-500">Uploading image...</p>}
+        </div>
+
+        {(previewUrl || imageUrl) && (
+          <div className="space-y-2">
+            <p className="text-sm font-medium">{previewUrl ? "New Image Preview" : "Current Image"}</p>
+            <img
+              src={previewUrl || imageUrl || ""}
+              alt="Product"
+              className="h-40 w-40 rounded-lg object-cover"
+            />
+          </div>
+        )}
+
+        {imageUrl && previewUrl && (
+          <p className="text-sm text-green-600">New image uploaded to Cloudinary</p>
+        )}
+
+        <Button type="submit" disabled={loading || uploading}>
           {loading ? "Saving..." : "Update product"}
         </Button>
       </form>
