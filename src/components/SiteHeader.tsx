@@ -31,7 +31,7 @@ export default function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-white/60 bg-white/70 backdrop-blur">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
         <Link href="/" className="text-lg font-semibold">
-          Organic Skin
+          Dashdii Organics
         </Link>
         <nav className="hidden items-center gap-6 text-sm font-medium md:flex">
           {links.map((link) => (
