@@ -9,6 +9,7 @@ import Card from "@/components/ui/Card";
 import Input from "@/components/ui/Input";
 import { authService } from "@/lib/services/api";
 import { useAuthStore } from "@/lib/stores/authStore";
+import Link from "next/link";
 
 const resolveRedirect = (role?: string) => {
   const normalized = role?.toUpperCase();
@@ -68,6 +69,17 @@ export default function LoginPage() {
               {loading ? "Signing in..." : "Login"}
             </Button>
           </form>
+          <div className="mt-4 flex flex-col gap-2 text-center text-sm">
+            <Link href="/" className="text-slate-600 hover:text-moss">
+              ← Back to home
+            </Link>
+            <p className="text-slate-500">
+              Don&apos;t have an account?{" "}
+              <Link href="/signup" className="font-medium text-moss hover:underline">
+                Create account
+              </Link>
+            </p>
+          </div>
         </Card>
       </section>
     </PublicLayout>

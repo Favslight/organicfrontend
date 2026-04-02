@@ -24,17 +24,37 @@ export default function AdminShell({ children }: { children: ReactNode }) {
 
   const handleLogout = () => {
     clearSession();
-    router.replace("/admin/login");
+    router.replace("/login");
     router.refresh();
   };
 
   return (
     <div className="min-h-screen bg-sand">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-40 border-b border-white/60 bg-white/70 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
+          <Link href="/" className="text-lg font-semibold">
+            Dashdii Organics
+          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/admin/dashboard" className="text-sm font-medium text-slate-600 hover:text-moss">
+              Dashboard
+            </Link>
+            <Link href="/" className="text-sm font-medium text-slate-600 hover:text-moss">
+              Home
+            </Link>
+            <Button variant="outline" className="px-3 py-1.5 text-xs" onClick={handleLogout}>
+              Logout
+            </Button>
+          </div>
+        </div>
+      </header>
+
       <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-6 py-8 md:flex-row">
         <aside className="hidden w-56 flex-shrink-0 flex-col gap-4 rounded-3xl bg-white p-6 shadow-soft md:flex">
           <div>
             <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Admin space</p>
-            <h2 className="text-lg font-semibold">Organic Skin</h2>
+            <h2 className="text-lg font-semibold">Dashdii Organics</h2>
           </div>
           <nav className="flex flex-col gap-2 text-sm text-slate-600">
             {links.map((link) => {

@@ -1,5 +1,6 @@
 ﻿"use client";
 
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import Button from "@/components/ui/Button";
@@ -11,12 +12,32 @@ export default function SalesShell({ children }: { children: ReactNode }) {
 
   const handleLogout = () => {
     clearSession();
-    router.replace("/sales/login");
+    router.replace("/login");
     router.refresh();
   };
 
   return (
     <div className="min-h-screen bg-mint">
+      {/* Top Navbar */}
+      <header className="sticky top-0 z-40 border-b border-white/60 bg-white/70 backdrop-blur">
+        <div className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-4">
+          <Link href="/" className="text-lg font-semibold">
+            Dashdii Organics
+          </Link>
+          <div className="flex items-center gap-4">
+            <Link href="/sales/record-sale" className="text-sm font-medium text-slate-600 hover:text-moss">
+              Dashboard
+            </Link>
+            <Link href="/" className="text-sm font-medium text-slate-600 hover:text-moss">
+              Home
+            </Link>
+            <Button variant="outline" className="px-3 py-1.5 text-xs" onClick={handleLogout}>
+              Logout
+            </Button>
+          </div>
+        </div>
+      </header>
+
       <div className="mx-auto flex w-full max-w-5xl flex-col gap-6 px-6 py-8">
         <div className="flex flex-wrap items-center justify-between gap-4 rounded-3xl bg-white/80 p-4 shadow-soft">
           <div className="flex items-center gap-3">
@@ -27,7 +48,7 @@ export default function SalesShell({ children }: { children: ReactNode }) {
             </div>
             <div>
               <p className="text-xs uppercase tracking-[0.2em] text-slate-400">Sales desk</p>
-              <h2 className="text-lg font-semibold">Organic Skin</h2>
+              <h2 className="text-lg font-semibold">Dashdii Organics</h2>
             </div>
           </div>
           <Button variant="outline" onClick={handleLogout}>

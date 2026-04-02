@@ -2,17 +2,29 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import Badge from "@/components/ui/Badge";
 import Button from "@/components/ui/Button";
 import { useCartStore } from "@/lib/stores/cartStore";
+import { useAuthStore } from "@/lib/stores/authStore";
 import type { Product } from "@/lib/types";
 
 export default function ProductCard({ product }: { product: Product }) {
   const addItem = useCartStore((state) => state.addItem);
+  const token = useAuthStore((state) => state.token);
+  const router = useRouter();
   const stockQty = product.stock ?? product.stock_quantity ?? 0;
   const inStock = product.inStock ?? stockQty > 0;
   const imageSrc = product.imageUrl || product.image_url || "/placeholder.svg";
   const price = Number(product.price) || 0;
+
+  const handleAddToCart = () => {
+    if (!token) {
+      router.push("/login");
+      return;
+    }
+    addItem(product);
+  };
 
   return (
     <div className="flex h-full flex-col rounded-3xl border border-white/60 bg-white/90 p-4 shadow-soft">
@@ -28,7 +40,7 @@ export default function ProductCard({ product }: { product: Product }) {
           <span className="text-lg font-semibold">NGN {price.toLocaleString()}</span>
           <Badge tone={inStock ? "success" : "danger"}>{inStock ? "In stock" : "Out of stock"}</Badge>
         </div>
-        <Button disabled={!inStock} onClick={() => addItem(product)} className="mt-2">
+        <Button disabled={!inStock} onClick={handleAddToCart} className="mt-2">
           Add to cart
         </Button>
       </div>

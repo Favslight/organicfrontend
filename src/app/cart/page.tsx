@@ -1,16 +1,40 @@
 ﻿"use client";
 
 import Link from "next/link";
+import { useEffect } from "react";
+import { useRouter } from "next/navigation";
 import PublicLayout from "@/components/PublicLayout";
 import CartItemRow from "@/components/CartItemRow";
 import Button from "@/components/ui/Button";
 import Card from "@/components/ui/Card";
 import { useCartStore } from "@/lib/stores/cartStore";
+import { useAuthStore } from "@/lib/stores/authStore";
+import useAuthReady from "@/lib/hooks/useAuthReady";
 
 export default function CartPage() {
   const items = useCartStore((state) => state.items);
   const subtotal = useCartStore((state) => state.subtotal());
   const clear = useCartStore((state) => state.clear);
+  const router = useRouter();
+  const ready = useAuthReady();
+  const token = useAuthStore((state) => state.token);
+
+  useEffect(() => {
+    if (!ready) return;
+    if (!token) {
+      router.replace("/login");
+    }
+  }, [ready, token, router]);
+
+  if (!ready || !token) {
+    return (
+      <PublicLayout>
+        <section className="mx-auto flex w-full max-w-5xl items-center justify-center px-6 py-12">
+          <p className="text-slate-500">Please sign in to view your cart.</p>
+        </section>
+      </PublicLayout>
+    );
+  }
 
   return (
     <PublicLayout>
