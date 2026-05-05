@@ -30,6 +30,7 @@ export type OrderItem = {
   quantity: number;
   price: number;
   product_name?: string;
+  total?: number;
 };
 
 export type BankDetails = {
@@ -68,11 +69,11 @@ export type Order = {
 
 export type PhysicalSale = {
   id: string | number;
-  total?: number;
-  total_amount?: number;
-  sales_girl?: string;
+  total: number;
+  sales_girl_name?: string;
   sales_girl_id?: string | number;
   created_at?: string;
+  items?: OrderItem[];
 };
 
 export type RestockPayload = {
