@@ -64,7 +64,9 @@ export const orderService = {
   onlineOrders: () => api.get("/admin/orders").then((res) => res.data),
   physicalSales: () => api.get("/admin/physical-sales").then((res) => res.data),
   recordPhysicalSale: (payload: { productId: string | number; quantity: number; price: number }) =>
-    api.post("/sales/physical-sale", payload).then((res) => res.data)
+    api.post("/sales/physical-sale", {
+      items: [{ product_id: payload.productId, quantity: payload.quantity, price: payload.price }]
+    }).then((res) => res.data)
 };
 
 export const paymentService = {
