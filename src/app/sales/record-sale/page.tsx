@@ -10,11 +10,28 @@ import Badge from "@/components/ui/Badge";
 import { orderService, productService } from "@/lib/services/api";
 import type { Product } from "@/lib/types";
 
-const quickStats = [
-  { label: "Today’s sales", value: "NGN 128,400" },
-  { label: "Items sold", value: "42" },
-  { label: "Avg basket", value: "NGN 6,300" }
-];
+const DAILY_KEY = "organic_salesgirl_daily";
+
+const getTodayStr = () => new Date().toISOString().split("T")[0];
+
+const getDailyStats = () => {
+  if (typeof window === "undefined") return { date: getTodayStr(), amount: 0, items: 0 };
+  try {
+    const raw = localStorage.getItem(DAILY_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed.date === getTodayStr()) return parsed;
+    }
+  } catch { /* ignore */ }
+  return { date: getTodayStr(), amount: 0, items: 0 };
+};
+
+const saveDailyStats = (stats: { date: string; amount: number; items: number }) => {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(DAILY_KEY, JSON.stringify(stats));
+  } catch { /* ignore */ }
+};
 
 const tips = [
   "Confirm product variant before pricing.",
@@ -34,9 +51,14 @@ export default function SalesRecordPage() {
   const [quantity, setQuantity] = useState("1");
   const [price, setPrice] = useState("");
   const [message, setMessage] = useState<string | null>(null);
+  const [todayAmount, setTodayAmount] = useState(0);
+  const [todayItems, setTodayItems] = useState(0);
 
   useEffect(() => {
     productService.listPublic().then(setProducts).catch(() => setProducts([]));
+    const stats = getDailyStats();
+    setTodayAmount(stats.amount);
+    setTodayItems(stats.items);
   }, []);
 
   const selectedProduct = products.find((product) => String(product.id) === productId);
@@ -47,16 +69,41 @@ export default function SalesRecordPage() {
     return qty * unit;
   }, [quantity, price]);
 
+  const avgBasket = useMemo(() => {
+    if (todayItems === 0) return 0;
+    return Math.round(todayAmount / todayItems);
+  }, [todayAmount, todayItems]);
+
+  const quickStats = useMemo(
+    () => [
+      { label: "Today’s sales", value: `NGN ${todayAmount.toLocaleString()}` },
+      { label: "Items sold", value: String(todayItems) },
+      { label: "Avg basket", value: `NGN ${avgBasket.toLocaleString()}` }
+    ],
+    [todayAmount, todayItems, avgBasket]
+  );
+
   const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setMessage(null);
     const parsedId = Number(productId);
     const payloadId = Number.isNaN(parsedId) ? productId : parsedId;
+    const qty = Number(quantity) || 0;
+    const unit = Number(price) || 0;
+    const saleTotal = qty * unit;
     await orderService.recordPhysicalSale({
       productId: payloadId,
-      quantity: Number(quantity),
-      price: Number(price)
+      quantity: qty,
+      price: unit
     });
+    const nextStats = {
+      date: getTodayStr(),
+      amount: todayAmount + saleTotal,
+      items: todayItems + qty
+    };
+    setTodayAmount(nextStats.amount);
+    setTodayItems(nextStats.items);
+    saveDailyStats(nextStats);
     setMessage("Sale recorded.");
     setQuantity("1");
     setPrice("");
